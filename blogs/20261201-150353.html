@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f6f2ea">
+<title>空出来的中心：AI 时代的组织管理学</title>
+<style>
+  :root{
+    --paper:#f6f2ea;
+    --paper-deep:#efe8dc;
+    --ink:#1c1a17;
+    --ink-2:#37322a;
+    --ink-3:#7b7367;
+    --cinnabar:#a63c2b;
+    --cinnabar-soft:#c2634e;
+    --rule:#ddd2c0;
+    --maxw:730px;
+  }
+
+  *{box-sizing:border-box;}
+
+  html{
+    scroll-behavior:smooth;
+    -webkit-text-size-adjust:100%;
+  }
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink-2);
+    font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+    font-size:16px;
+    line-height:1.98;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+
+  /* 纸张颗粒 */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    opacity:.85;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+
+  @media (min-width:768px){
+    body{font-size:17px;line-height:2.02;}
+  }
+  @media (min-width:1280px){
+    body{font-size:17.5px;}
+  }
+
+  /* ---------- 返回主页 ---------- */
+  .back-button{
+    position:fixed;
+    top:16px;
+    left:16px;
+    z-index:120;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 15px;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:13px;
+    font-weight:500;
+    letter-spacing:.02em;
+    color:var(--ink-2);
+    text-decoration:none;
+    background:rgba(246,242,234,.84);
+    -webkit-backdrop-filter:blur(10px) saturate(1.4);
+    backdrop-filter:blur(10px) saturate(1.4);
+    border:1px solid var(--rule);
+    border-radius:999px;
+    box-shadow:0 2px 10px rgba(28,26,23,.05);
+    transition:color .25s ease,border-color .25s ease,background .25s ease,transform .25s ease;
+  }
+  .back-button:hover{
+    color:var(--cinnabar);
+    border-color:var(--cinnabar-soft);
+    background:rgba(255,255,255,.94);
+    transform:translateY(-1px);
+  }
+  @media (max-width:600px){
+    .back-button{top:10px;left:10px;padding:6px 12px;font-size:12px;}
+  }
+
+  /* ---------- 进度条 ---------- */
+  .progress{
+    position:fixed;
+    top:0;
+    left:0;
+    height:2px;
+    width:0;
+    z-index:130;
+    background:linear-gradient(90deg,var(--cinnabar),var(--cinnabar-soft));
+    transition:width .08s linear;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    overflow:hidden;
+    padding:clamp(96px,13vh,152px) clamp(22px,6vw,48px) clamp(58px,8vh,92px);
+    border-bottom:1px solid var(--rule);
+    background:
+      radial-gradient(115% 90% at 88% 6%, rgba(166,60,43,.07) 0%, rgba(166,60,43,0) 58%),
+      linear-gradient(180deg,#faf7f1 0%, var(--paper) 100%);
+  }
+
+  .hero-wheel{
+    position:absolute;
+    top:50%;
+    right:-24%;
+    width:min(720px,100vw);
+    height:auto;
+    transform:translateY(-50%);
+    opacity:.55;
+    pointer-events:none;
+    z-index:1;
+  }
+  .hero-wheel .wheel-spin{
+    transform-box:fill-box;
+    transform-origin:center;
+    animation:spin 240s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .hero-inner{
+    position:relative;
+    z-index:2;
+    max-width:880px;
+    margin:0 auto;
+  }
+
+  .kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:.6em;
+    margin:0 0 1.2em;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:.72rem;
+    font-weight:600;
+    letter-spacing:.28em;
+    text-transform:uppercase;
+    color:var(--cinnabar);
+  }
+  .kicker::before{
+    content:"";
+    width:26px;
+    height:1px;
+    background:var(--cinnabar);
+    opacity:.55;
+  }
+
+  .hero h1{
+    margin:0 0 .5em;
+    font-size:clamp(2.05rem,6.6vw,3.6rem);
+    line-height:1.26;
+    font-weight:800;
+    letter-spacing:.01em;
+    color:var(--ink);
+  }
+  .hero h1 em{
+    font-style:normal;
+    color:var(--cinnabar);
+  }
+
+  .lede{
+    max-width:34em;
+    margin:0 0 1.7em;
+    font-size:clamp(1rem,2.5vw,1.15rem);
+    line-height:1.95;
+    color:var(--ink-2);
+  }
+
+  .byline{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:.8rem;
+    letter-spacing:.08em;
+    color:var(--ink-3);
+  }
+
+  @media (max-width:768px){
+    .hero-wheel{
+      right:-44%;
+      width:min(580px,125vw);
+      opacity:.26;
+    }
+  }
+
+  /* ---------- 正文 ---------- */
+  main{position:relative;z-index:2;}
+
+  .article{
+    max-width:var(--maxw);
+    margin:0 auto;
+    padding:clamp(42px,6vw,74px) clamp(22px,6vw,32px) 0;
+  }
+
+  .article p{
+    margin:0 0 1.42em;
+    color:var(--ink-2);
+  }
+
+  .article p strong{
+    color:var(--ink);
+    font-weight:700;
+  }
+
+  .opening{
+    font-size:1.06em;
+    line-height:2.06;
+  }
+
+  .opening .drop{
+    float:left;
+    font-size:3.05em;
+    line-height:1;
+    padding:.06em .16em 0 0;
+    color:var(--cinnabar);
+    font-weight:700;
+  }
+
+  .note{
+    margin:2em 0 0;
+    padding:.9em 1.1em;
+    font-size:.82rem;
+    line-height:1.82;
+    color:var(--ink-3);
+    background:rgba(221,210,192,.26);
+    border-radius:4px;
+  }
+
+  /* ---------- 章节 ---------- */
+  .chapter{
+    margin-top:clamp(54px,8vw,86px);
+    padding-top:clamp(26px,4vw,38px);
+    border-top:1px solid var(--rule);
+  }
+
+  /* 章节题头插图 */
+  .chap-hero{
+    width:clamp(200px,46%,300px);
+    margin:0 auto clamp(18px,2.8vw,24px);
+  }
+  .chap-hero svg{
+    width:100%;
+    height:auto;
+    display:block;
+  }
+
+  .chap-head{
+    display:flex;
+    align-items:flex-start;
+    gap:.7em;
+    margin:0 0 1.5em;
+  }
+
+  .chap-num{
+    flex:none;
+    margin-top:-.12em;
+    font-family:"Noto Serif TC","Source Han Serif TC","Songti TC",serif;
+    font-size:1.9rem;
+    line-height:1.12;
+    font-weight:700;
+    color:var(--cinnabar);
+    opacity:.42;
+  }
+  @media (min-width:768px){
+    .chap-num{font-size:2.3rem;}
+  }
+
+  .chap-head h2{
+    margin:0;
+    padding-top:.16em;
+    font-size:clamp(1.32rem,3.7vw,1.66rem);
+    line-height:1.52;
+    font-weight:700;
+    color:var(--ink);
+    letter-spacing:.01em;
+  }
+
+  /* ---------- 帛书引文 ---------- */
+  .classic{
+    position:relative;
+    margin:2.4em 0;
+    padding:1.35em 3.5em 1.35em 1.6em;
+    border-left:3px solid var(--cinnabar);
+    background:linear-gradient(90deg, rgba(166,60,43,.06), rgba(166,60,43,0) 80%);
+    border-radius:0 4px 4px 0;
+  }
+
+  .classic p{
+    margin:0;
+    font-family:"Noto Serif TC","Source Han Serif TC","Songti TC","Songti SC",serif;
+    font-size:1.07em;
+    line-height:2.08;
+    letter-spacing:.055em;
+    color:var(--ink);
+  }
+
+  .classic cite{
+    display:block;
+    margin-top:.8em;
+    font-size:.76rem;
+    font-style:normal;
+    letter-spacing:.1em;
+    color:var(--ink-3);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+
+  .classic::after{
+    content:"帛";
+    position:absolute;
+    top:12px;
+    right:14px;
+    width:24px;
+    height:24px;
+    display:grid;
+    place-items:center;
+    font-size:11px;
+    line-height:1;
+    color:var(--cinnabar);
+    border:1px solid rgba(166,60,43,.38);
+    border-radius:3px;
+    opacity:.72;
+    font-family:"Noto Serif TC","Songti TC",serif;
+  }
+
+  @media (max-width:600px){
+    .classic{padding:1.15em 2.9em 1.15em 1.15em;}
+    .classic p{font-size:1em;letter-spacing:.03em;}
+  }
+
+  /* ---------- 挑战 / 解法 ---------- */
+  .point{margin:0 0 1.22em !important;}
+
+  .tag{
+    display:inline-block;
+    margin-right:.55em;
+    padding:.12em .62em;
+    border-radius:3px;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:.72rem;
+    font-weight:600;
+    letter-spacing:.12em;
+    vertical-align:.08em;
+    white-space:nowrap;
+  }
+  .tag-c{background:rgba(123,115,103,.13);color:#6b6459;}
+  .tag-s{background:rgba(166,60,43,.11);color:var(--cinnabar);}
+
+  /* ---------- 中间插图 ---------- */
+  .figure{
+    margin:clamp(50px,7vw,78px) 0 0;
+    padding:clamp(26px,4vw,36px) 0 clamp(20px,3vw,26px);
+    text-align:center;
+    border-top:1px solid var(--rule);
+    border-bottom:1px solid var(--rule);
+  }
+
+  .figure svg{
+    width:min(420px,88%);
+    height:auto;
+    display:block;
+    margin:0 auto .95em;
+  }
+
+  .figure figcaption{
+    font-family:"Noto Serif TC","Source Han Serif TC","Songti TC",serif;
+    font-size:.82rem;
+    letter-spacing:.15em;
+    color:var(--ink-3);
+  }
+
+  /* ---------- 结语 ---------- */
+  .finale{
+    margin-top:clamp(58px,8vw,90px);
+    padding-top:clamp(30px,4vw,42px);
+    border-top:2px solid var(--ink);
+  }
+
+  .finale h2{
+    margin:0 0 1.2em;
+    font-size:clamp(1.42rem,4vw,1.84rem);
+    line-height:1.48;
+    font-weight:800;
+    color:var(--ink);
+    letter-spacing:.01em;
+  }
+
+  .finale p{color:var(--ink-2);}
+
+  .finale .closing{
+    margin-top:1.9em;
+    padding-left:1.2em;
+    border-left:2px solid var(--cinnabar);
+    font-size:1.05em;
+    line-height:2.08;
+    color:var(--ink);
+  }
+
+  /* ---------- 页脚 ---------- */
+  .site-foot{
+    max-width:var(--maxw);
+    margin:clamp(58px,8vw,90px) auto 0;
+    padding:2em clamp(22px,6vw,32px) 4em;
+    border-top:1px solid var(--rule);
+    text-align:center;
+  }
+
+  .site-foot p{
+    margin:0 0 .7em;
+    font-size:.82rem;
+    line-height:1.9;
+    color:var(--ink-3);
+    letter-spacing:.04em;
+  }
+
+  .site-foot .seal{
+    display:inline-grid;
+    place-items:center;
+    width:34px;
+    height:34px;
+    margin-bottom:1.1em;
+    border:1px solid rgba(166,60,43,.4);
+    border-radius:4px;
+    color:var(--cinnabar);
+    font-family:"Noto Serif TC","Songti TC",serif;
+    font-size:13px;
+    letter-spacing:.04em;
+    opacity:.8;
+  }
+
+  /* ---------- 滚动揭示 ---------- */
+  .js .reveal{
+    opacity:0;
+    transform:translateY(15px);
+    transition:opacity .9s cubic-bezier(.2,.7,.3,1), transform .9s cubic-bezier(.2,.7,.3,1);
+  }
+  .js .reveal.is-visible{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  @media (max-width:600px){
+    .chap-hero{width:min(220px,62%);}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    .js .reveal{opacity:1;transform:none;transition:none;}
+    .hero-wheel .wheel-spin{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<a href="/blogs/index.html" class="back-button">← Back to All Blogs</a>
+<div class="progress" id="progress"></div>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <svg class="hero-wheel" viewBox="0 0 800 800" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#a63c2b" stop-opacity="0.13"/>
+        <stop offset="60%" stop-color="#a63c2b" stop-opacity="0.035"/>
+        <stop offset="100%" stop-color="#a63c2b" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="ringFade" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#1c1a17" stop-opacity="0.52"/>
+        <stop offset="55%" stop-color="#1c1a17" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="#1c1a17" stop-opacity="0.06"/>
+      </linearGradient>
+    </defs>
+
+    <circle cx="400" cy="400" r="392" fill="url(#glow)"/>
+
+    <g class="wheel-spin">
+      <circle cx="400" cy="400" r="304" fill="none" stroke="url(#ringFade)" stroke-width="1.4"/>
+      <circle cx="400" cy="400" r="250" fill="none" stroke="#1c1a17" stroke-opacity="0.13"
+              stroke-width="0.8" stroke-dasharray="2 7"/>
+      <g stroke="#1c1a17" stroke-opacity="0.17" stroke-width="0.9" stroke-linecap="round">
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(0 400 400)"/>
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(22.5 400 400)"/>
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(45 400 400)"/>
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(67.5 400 400)"/>
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(90 400 400)"/>
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(112.5 400 400)"/>
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(135 400 400)"/>
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(157.5 400 400)"/>
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(180 400 400)"/>
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(202.5 400 400)"/>
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(225 400 400)"/>
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(247.5 400 400)"/>
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(270 400 400)"/>
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(292.5 400 400)"/>
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(315 400 400)"/>
+        <line x1="400" y1="400" x2="400" y2="100" transform="rotate(337.5 400 400)"/>
+      </g>
+    </g>
+
+    <circle cx="400" cy="400" r="62" fill="none" stroke="#a63c2b" stroke-opacity="0.55" stroke-width="1.3"/>
+    <circle cx="400" cy="400" r="62" fill="none" stroke="#a63c2b" stroke-opacity="0.14" stroke-width="7"/>
+    <circle cx="400" cy="400" r="7" fill="#a63c2b" fill-opacity="0.75"/>
+  </svg>
+
+  <div class="hero-inner">
+    <p class="kicker">读帛书《老子》 · 组织管理学</p>
+    <h1>空出来的中心：<br><em>AI 时代</em>的组织管理学</h1>
+    <p class="lede">
+      当团队里一半是硅基的，“怎么管”这个问题的答案，
+      也许两千年前写在帛书上的，比今天任何一本管理畅销书都更锋利。
+    </p>
+    <p class="byline">—— 一份写给管理者的阅读笔记 · 约 14 分钟</p>
+  </div>
+</header>
+
+<!-- ================= 正文 ================= -->
+<main>
+  <article class="article">
+
+    <!-- 导语 -->
+    <section class="reveal">
+      <p class="opening">
+        <span class="drop">在</span>一次一对一例会里被问到一个问题：<strong>“作为你的管理者，我还能做什么更好？”</strong>
+      </p>
+      <p>
+        这是个标准问题，但在 AI 时代，它引出了一段不标准的思考。过去，这个问题关乎人；今天，它关乎人，以及人在硅基世界里的延伸。某种意义上，我们每个人都在管理一支由 AI 工具组成的团队。要回答好它，得先换个问法：<strong>如何管理一群“管理者”？</strong>
+      </p>
+      <p>
+        这让我想起中国古代的“帝王术”。公元前六世纪，诸子百家为如何治理庞大帝国争论不休，道家黄老一派提出了一种“无为”的治理哲学。他们的经典《老子》，在西方是译本最多的中文典籍；而在中文世界，我们太熟悉它了，熟悉到常常只把它当作格言集。
+      </p>
+      <p>
+        但《老子》里那些关于“治”的句子，放在今天，意外地像是一份写给 AI 管理者的手册。下面是我从中读出的五条原则。它们不是格言，而是可以用来校准管理动作的坐标。
+      </p>
+    </section>
+
+    <!-- 壹 -->
+    <section class="chapter">
+      <div class="chap-hero reveal" aria-hidden="true">
+        <svg viewBox="0 0 200 88" focusable="false">
+          <g stroke="#1c1a17" stroke-linecap="round">
+            <line x1="30" y1="20" x2="170" y2="20" stroke-opacity="0.14" stroke-width="1"/>
+            <line x1="42" y1="36" x2="158" y2="36" stroke-opacity="0.24" stroke-width="1.2"/>
+            <line x1="54" y1="52" x2="146" y2="52" stroke-opacity="0.38" stroke-width="1.4"/>
+            <line x1="66" y1="68" x2="134" y2="68" stroke-opacity="0.55" stroke-width="1.6"/>
+          </g>
+          <circle cx="170" cy="20" r="2.2" fill="none" stroke="#a63c2b" stroke-opacity="0.55"/>
+        </svg>
+      </div>
+
+      <header class="chap-head reveal">
+        <span class="chap-num">壹</span>
+        <h2>太上，下知有之：管理的四个层次</h2>
+      </header>
+
+      <blockquote class="classic reveal">
+        <p>太上，下知有之；其次，親譽之；其次，畏之；其次，侮之。……成功遂事，而百姓謂我自然。</p>
+        <cite>—— 馬王堆帛書《老子》第十七章</cite>
+      </blockquote>
+
+      <div class="reveal">
+        <p>
+          帛书这一章把治理分成四等：最好的，下属只知道有他；次一等，亲近赞美他；再次，畏惧他；最次，轻侮他。功成事遂，百姓却说“我们本来就是这样的”。
+        </p>
+        <p>
+          这四等，恰好对应四种管理风格。<strong>“畏之”</strong>是靠 KPI、审批和流程控制，团队怕你；<strong>“誉之”</strong>是靠激励、表扬和关系驱动，团队喜欢你；而<strong>“下知有之”</strong>，是团队知道方向在那里，却感觉不到你在微观管理。
+        </p>
+        <p>
+          AI 时代的管理者最容易掉进的，恰恰是前两种。因为工具变得强大，控制的冲动也变强了：盯着提示词、盯着输出、盯着每一步。但 AI 工作流的本质是探索性的，你越盯“怎么做”，团队越会把精力花在应付你，而不是解决问题。
+        </p>
+        <p>
+          最高一等的管理，是立好“做什么”和“为什么”，给足上下文，然后退到看不见的地方。事情做成了，团队觉得是自己和 AI 一起干成的——<strong>“百姓谓我自然”</strong>。这不是管理者的缺席，而是管理者的最高在场。
+        </p>
+        <p class="point">
+          <span class="tag tag-c">挑战</span><strong>用预设结论去检查过程。</strong>当你拿一个具体却含混的结论去校验 AI 的输入输出，AI 的迎合与幻觉会立刻趁虚而入，产出一堆“看起来很对、其实没有内容”的东西。
+        </p>
+        <p class="point">
+          <span class="tag tag-s">解法</span><strong>用愿景校准方向，而不是规定结论。</strong>让团队自己去向 AI 提出正确的问题。管理者的价值在于定义“好”的标准，而不是替团队写提示词。
+        </p>
+      </div>
+    </section>
+
+    <!-- 贰 -->
+    <section class="chapter">
+      <div class="chap-hero reveal" aria-hidden="true">
+        <svg viewBox="0 0 200 80" focusable="false">
+          <g stroke="#1c1a17" stroke-linecap="round" fill="none">
+            <line x1="12" y1="40" x2="54" y2="40" stroke-opacity="0.26" stroke-width="1.2"/>
+            <line x1="62" y1="26" x2="62" y2="54" stroke-opacity="0.34" stroke-width="1.2"/>
+            <line x1="84" y1="28" x2="84" y2="52" stroke-opacity="0.24" stroke-width="1.1"/>
+            <line x1="106" y1="30" x2="106" y2="50" stroke-opacity="0.14" stroke-width="1"/>
+            <path d="M118 40 H186" stroke-opacity="0.6" stroke-width="1.4"/>
+          </g>
+          <circle cx="186" cy="40" r="2" fill="#a63c2b" fill-opacity="0.55"/>
+        </svg>
+      </div>
+
+      <header class="chap-head reveal">
+        <span class="chap-num">贰</span>
+        <h2>我无事而民自富：不折腾，就是最大的支持</h2>
+      </header>
+
+      <blockquote class="classic reveal">
+        <p>我無為而民自化，我好靜而民自正，我無事而民自富，我無欲而民自樸。</p>
+      </blockquote>
+
+      <div class="reveal">
+        <p>
+          这一章常被误读为“什么都不做”。但帛书里的“无事”，不是不作为，而是<strong>不生事</strong>。不额外制造流程，不为了控制而控制，不因为焦虑而折腾。
+        </p>
+        <p>
+          AI 时代最大的摩擦，往往不在技术，而在前 AI 时代留下来的组织惯性：层层审批、频繁对齐、为了留痕而留痕的汇报。这些流程在信息稀缺的年代是为了降低风险，但在 AI 让执行变得廉价之后，它们就成了纯粹的阻力。
+        </p>
+        <p>
+          “我无为而民自化”——你不去规定团队必须怎么用 AI，他们自己会找到最好的方式。“我好静而民自正”——你不反复折腾流程，流程自己会收敛。“我无事而民自富”——你不生事，产出自然丰富。
+        </p>
+        <p>
+          所以，支撑一个“AI 工具的管理者”，最有效的方式往往不是加控制，而是拆堵点：给更好的工具权限，砍掉不必要的流程，让工作流跑出技术的速度。
+        </p>
+        <p class="point">
+          <span class="tag tag-c">挑战</span><strong>用旧基础设施跑新工具。</strong>AI 的价值不只是效率提升，而是从销售到运营的整条业务链的重新集成。但现实是，我们常把 F1 赛车开在石板路上。
+        </p>
+        <p class="point">
+          <span class="tag tag-s">解法</span><strong>需要有力的管理者横扫一遍组织，</strong>拆掉前 AI 时代遗留的瓶颈，把僵硬的层级改造成敏捷、与 AI 深度集成的工作流。拆得越干净，“自富”的空间越大。
+        </p>
+      </div>
+    </section>
+
+    <!-- 叁 -->
+    <section class="chapter">
+      <div class="chap-hero reveal" aria-hidden="true">
+        <svg viewBox="0 0 200 80" focusable="false">
+          <circle cx="100" cy="40" r="32" fill="none" stroke="#1c1a17" stroke-opacity="0.17"/>
+          <g stroke="#1c1a17" stroke-opacity="0.3" stroke-width="1.1" stroke-linecap="round">
+            <line x1="100" y1="40" x2="100" y2="8"/>
+            <line x1="100" y1="40" x2="100" y2="72"/>
+            <line x1="100" y1="40" x2="68" y2="40"/>
+            <line x1="100" y1="40" x2="132" y2="40"/>
+            <line x1="100" y1="40" x2="77.4" y2="17.4"/>
+            <line x1="100" y1="40" x2="122.6" y2="17.4"/>
+            <line x1="100" y1="40" x2="77.4" y2="62.6"/>
+            <line x1="100" y1="40" x2="122.6" y2="62.6"/>
+          </g>
+          <circle cx="100" cy="40" r="11" fill="none" stroke="#a63c2b" stroke-opacity="0.45" stroke-dasharray="2 3"/>
+        </svg>
+      </div>
+
+      <header class="chap-head reveal">
+        <span class="chap-num">叁</span>
+        <h2>当其无，有车之用：人的位置是“空”</h2>
+      </header>
+
+      <blockquote class="classic reveal">
+        <p>卅輻同一轂，當其無，有車之用也。埏埴為器，當其無，有埴器之用也。鑿戶牖，當其無，有室之用也。故有之以為利，無之以為用。</p>
+      </blockquote>
+
+      <div class="reveal">
+        <p>
+          这一章在中文世界太熟了，熟到容易被当作一句玄谈。但它其实是一套非常精确的“价值结构论”：<strong>“有”提供便利，“无”提供用处。</strong>车轮、陶器、房屋，真正让它们有用的，不是材料本身，而是中间空出来的部分。
+        </p>
+        <p>
+          AI 时代，这个结构变得格外清楚。AI 提供“有”——产能、速度、广度、无穷的初稿；人提供“无”——判断、取舍、方向、品味。如果管理者用 AI 生成的内容把人的认知空间塞满，就等于把轮毂中间的空填实了，车反而走不动。
+        </p>
+        <p>
+          所以，管理者的职责不是去填满这个“无”，而是<strong>保护它</strong>。保护深度专注的时间，做高层决策的回音壁，而不是做进度检查站。不要拿一堆 AI 生成的建议去淹没团队，作为每一次讨论的起点——那看似高效，实则用输出的数量替代了判断的质量。
+        </p>
+        <p>
+          在工程侧，重心也应放在数据与上下文层，以及如何加工信息，好让人的判断被真正“喂饱”，而不是堆一套很快过时的 agent 系统。上下文和技能是耐久的资产，它们撑起的是那个“空”，让人的判断有地方落脚。
+        </p>
+        <p class="point">
+          <span class="tag tag-c">挑战</span><strong>用“有”淹没“无”。</strong>让 AI 生成建议作为一切讨论的起点，挤占的是人的认知空间，牺牲的是判断的质量。
+        </p>
+        <p class="point">
+          <span class="tag tag-s">解法</span><strong>AI 原生，不是把人自动化，</strong>而是让人更快、更直接地拿到判断所需的信号、上下文和证据。保护深度时间，做回音壁，不做检查站；在工程上，沉淀上下文与技能，而不是堆系统。
+        </p>
+      </div>
+    </section>
+
+    <!-- 中间插图 -->
+    <figure class="figure reveal">
+      <svg viewBox="0 0 460 210" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="#1c1a17" stroke-opacity="0.48" stroke-width="1.15" stroke-linecap="round">
+          <path d="M172 54 C150 54, 138 62, 138 74 C138 96, 160 104, 160 128 C160 156, 140 168, 140 184 L320 184 C320 168, 300 156, 300 128 C300 104, 322 96, 322 74 C322 62, 310 54, 288 54 Z"/>
+          <path d="M172 54 C172 44, 288 44, 288 54"/>
+        </g>
+        <g fill="none" stroke="#a63c2b" stroke-opacity="0.32" stroke-width="0.85" stroke-linecap="round">
+          <path d="M158 148 Q230 160 302 148"/>
+          <path d="M164 164 Q230 174 296 164"/>
+        </g>
+        <circle cx="230" cy="118" r="2.6" fill="#a63c2b" fill-opacity="0.7"/>
+      </svg>
+      <figcaption>埏埴為器，當其無，有埴器之用也</figcaption>
+    </figure>
+
+    <!-- 肆 -->
+    <section class="chapter">
+      <div class="chap-hero reveal" aria-hidden="true">
+        <svg viewBox="0 0 200 86" focusable="false">
+          <g fill="none" stroke="#1c1a17" stroke-linecap="round">
+            <path d="M50 38 Q100 48 150 38" stroke-opacity="0.32" stroke-width="1.2"/>
+            <path d="M50 38 Q58 64 100 64 Q142 64 150 38" stroke-opacity="0.26" stroke-width="1.2"/>
+            <line x1="42" y1="38" x2="50" y2="38" stroke-opacity="0.3"/>
+            <line x1="150" y1="38" x2="158" y2="38" stroke-opacity="0.3"/>
+          </g>
+          <g stroke="#a63c2b" stroke-opacity="0.42" stroke-linecap="round" stroke-width="1.1" fill="none">
+            <path d="M72 74 C72 68 76 68 76 74"/>
+            <path d="M98 76 C98 70 102 70 102 76"/>
+            <path d="M124 74 C124 68 128 68 128 74"/>
+          </g>
+        </svg>
+      </div>
+
+      <header class="chap-head reveal">
+        <span class="chap-num">肆</span>
+        <h2>治大国若烹小鲜：干预的时机，而非干预的多少</h2>
+      </header>
+
+      <blockquote class="classic reveal">
+        <p>治大國若烹小鮮，以道蒞天下，其鬼不神。非其鬼不神也，其神不傷人也。</p>
+      </blockquote>
+
+      <div class="reveal">
+        <p>
+          “烹小鲜”常被理解成“别翻”。但煎过鱼的人知道，完全不翻，鱼会糊；翻得太勤，鱼会碎。真正的功夫不在“翻不翻”，而在<strong>火候与时机</strong>：什么时候该动，什么时候该等。
+        </p>
+        <p>
+          AI 时代的管理者面对的，是一个快速演化的系统。完全不干预，是失职；过度干预，是灾难。关键不在于干预的“多少”，而在于干预的“时机”和“方式”。
+        </p>
+        <p>
+          老子接着说：“以道莅天下，其鬼不神。”用“道”——原则、方向、判断的标准——去临临天下，系统里的“鬼”，那些混乱、失控和异化，就不会作祟。管理者要做的不是频繁翻动，而是<strong>以道去莅</strong>：把原则立稳，把边界划清，然后让系统在边界内自我修正。
+        </p>
+        <p>
+          这也意味着，管理者要接受“90% 正确”或“方向上对”不是终局。终局是持续改进。给团队留出试验、迭代和打磨的空间，不要过早插手——但要在方向偏了的时候，以原则去校准，而不是以情绪去翻动。
+        </p>
+        <p class="point">
+          <span class="tag tag-c">挑战</span><strong>完美主义与焦虑式干预。</strong>把“90% 正确”当作失败，于是频繁插手，越翻越碎。
+        </p>
+        <p class="point">
+          <span class="tag tag-s">解法</span><strong>以原则临之，不以情绪翻之。</strong>把原则、边界和判断标准立稳，让系统在边界内自我修正；在方向偏了的时候校准，而不是在过程中反复翻动。信任系统自我学习，长期结果反而更扎实。
+        </p>
+      </div>
+    </section>
+
+    <!-- 伍 -->
+    <section class="chapter">
+      <div class="chap-hero reveal" aria-hidden="true">
+        <svg viewBox="0 0 200 80" focusable="false">
+          <g stroke="#1c1a17" stroke-opacity="0.26" stroke-linecap="round" stroke-width="1.2">
+            <line x1="46" y1="24" x2="150" y2="24"/>
+            <line x1="46" y1="36" x2="150" y2="36"/>
+            <line x1="46" y1="48" x2="150" y2="48"/>
+            <line x1="46" y1="60" x2="150" y2="60"/>
+          </g>
+          <rect x="42" y="18" width="116" height="48" fill="none" stroke="#1c1a17" stroke-opacity="0.15"/>
+          <path d="M150 48 C166 48 168 32 180 26" stroke="#a63c2b" stroke-opacity="0.55" fill="none" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="180" cy="26" r="2" fill="#a63c2b" fill-opacity="0.65"/>
+        </svg>
+      </div>
+
+      <header class="chap-head reveal">
+        <span class="chap-num">伍</span>
+        <h2>道可道也，非恒道也：原则与手册的边界</h2>
+      </header>
+
+      <blockquote class="classic reveal">
+        <p>道可道也，非恆道也。名可名也，非恆名也。</p>
+      </blockquote>
+
+      <div class="reveal">
+        <p>
+          这是全书总纲，也是被引用得最多、被消化得最少的一句。它的核心不是“道不可说”的玄虚，而是一个关于<strong>言说限度</strong>的判断：可以被完整说出来的道，就不是那个恒常的道。
+        </p>
+        <p>
+          AI 时代的管理悖论，恰好落在这个限度上。我们试图把一切写成文档：提示词库、标准作业流程、每一步的 SOP。我们以为，只要把“怎么做”写得足够细，团队就能复现判断。但工具变化太快，情境差异太大。今天精确的手册，明天可能就是虚假的安慰。
+        </p>
+        <p>
+          更麻烦的是，过度规范化会改变团队的行为：当管理者把“怎么做”规定得太细，团队就会优化“合规”，而不是优化“判断”。结果是脆弱的流程，和一种习得性无助——遇到手册没写的情况，就不知道怎么办。
+        </p>
+        <p>
+          所以，管理者该写下的是<strong>原则、决策权、护栏，以及“好判断的范例”</strong>——而不是把提示词写下来。原则可以被言说，但原则的应用无法被完全言说。范例传递的是心法，手册传递的是步骤。前者可迁移，后者会过时。
+        </p>
+        <p>
+          恆道不可道。可持续的管理体系，也无法被压缩成一个提示词库。承认这个限度，管理才会从“写手册”转向“养判断”。
+        </p>
+        <p class="point">
+          <span class="tag tag-c">挑战</span><strong>用手册替代判断。</strong>把“怎么做”规定到每一步，团队就会优化合规，而不是优化判断，最终得到脆弱的流程和习得性无助。
+        </p>
+        <p class="point">
+          <span class="tag tag-s">解法</span><strong>写原则，不写提示词；写范例，不写手册。</strong>把决策权、护栏和好判断的例子沉淀下来，让团队随技术和情境去调整方法。复盘看结果和原则，不看步骤执行度。
+        </p>
+      </div>
+    </section>
+
+    <!-- 结语 -->
+    <section class="finale reveal">
+      <div class="chap-hero" aria-hidden="true">
+        <svg viewBox="0 0 200 70" focusable="false">
+          <rect x="60" y="10" width="80" height="50" fill="none" stroke="#1c1a17" stroke-opacity="0.18" stroke-dasharray="3 5"/>
+          <circle cx="100" cy="35" r="3" fill="#a63c2b" fill-opacity="0.55"/>
+        </svg>
+      </div>
+
+      <h2>空出来的中心</h2>
+      <p>
+        最深的那层管理挑战，不是技术问题，是哲学问题。
+      </p>
+      <p>
+        我们不是要成为更好的“工具操作者”，而是要在执行变得廉价的世界里，成为更好的<strong>判断力守护者</strong>。帛书里的意象，不是指挥每一步的帝王，而是让运动得以发生的轮毂。三十根辐条共一个毂，正因为中间是空的，车才能走。一个拥有一百个 AI 智能体的组织，如果没有一个由判断、信任与目的构成的中心，同样转不起来。
+      </p>
+      <p>
+        所以，“作为你的管理者，我还能做什么更好？”这个问题的答案，也许不在于再加点什么，而在于拒绝加错东西。我可以停止把“忙碌”误当作“领导力”；我可以守住中心、清开道路、保护人的边界、写原则而不是写提示词，并信任系统自己学习。
+      </p>
+      <p>
+        管理的最高境界，不是让团队离不开你，而是让团队在不需要你盯着的时候，依然能做出好判断。你立好方向，清掉摩擦，守住那个“空”，然后退到看不见的地方。
+      </p>
+      <p class="closing">
+        成功遂事，而百姓谓我自然。<br>
+        然后，工作与人，才能以他们自己的速度前进。
+      </p>
+    </section>
+
+  </article>
+</main>
+
+<!-- ================= 页脚 ================= -->
+<footer class="site-foot">
+  <div class="seal">管理</div>
+  <p>如果这篇文字对你有用，欢迎转发给也在学着“驾驭AI”的朋友。</p>
+</footer>
+
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+
+  /* 阅读进度 */
+  var bar = document.getElementById('progress');
+  function updateProgress() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - doc.clientHeight;
+    var pct = max > 0 ? (doc.scrollTop / max) * 100 : 0;
+    if (bar) bar.style.width = pct.toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+
+  /* 滚动揭示 */
+  var items = document.querySelectorAll('.reveal');
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    items.forEach(function (el) { el.classList.add('is-visible'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+    items.forEach(function (el) { io.observe(el); });
+
+    setTimeout(function () {
+      items.forEach(function (el) { el.classList.add('is-visible'); });
+    }, 2500);
+  }
+})();
+</script>
+
+</body>
+</html>
